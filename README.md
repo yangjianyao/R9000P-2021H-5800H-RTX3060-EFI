@@ -18,7 +18,7 @@ Ryzen 7 5800H · RTX 3060 Laptop 6 GB · Intel AX200 · OpenCore 1.0.8
 | 蓝牙与隔空投送 | 蓝牙固件和补丁已加载，系统报告支持 AirDrop | 需用另一台设备分别测试收发。接力、自动解锁也需单独验证 |
 | 电池、风扇与温度 | 系统识别电池，双风扇转速接口已注册，CPU 和 GPU 监控插件已加载 | 风扇插件用于读取转速，调速仍由固件负责 |
 | 输入与摄像头 | 已加载键盘、I²C 触控板驱动，系统识别内置 UVC 摄像头 | 更换触控板或修改 USB 映射后需复测手势、蓝牙和摄像头 |
-| 睡眠与唤醒 | 曾出现入睡后很快唤醒，电池供电时也复现过 | 已限制 USB 远程唤醒，仍需验证长时间睡眠。USB 键鼠可能无法唤醒机器 |
+| 睡眠与唤醒 | 曾出现入睡后很快唤醒；2026-12-30 晚间还出现一次长时间睡眠后无法唤醒 | 已限制 USB 远程唤醒并撤掉蓝牙实验参数，仍需验证长时间睡眠。USB 键鼠可能无法唤醒机器 |
 
 ## 第一次使用
 
@@ -51,12 +51,12 @@ Ryzen 7 5800H · RTX 3060 Laptop 6 GB · Intel AX200 · OpenCore 1.0.8
 | --- | --- |
 | ForbiddenItlwm 0.7.0-beta.3（本地补丁版） | 提供系统 Wi-Fi 菜单和 AirDrop 所需的 AWDL 点对点链路。为旧网络加入 WPA1 兼容补丁，仅在存在 `-itlwmwpa1` 时启用。只用 WPA2/WPA3 的用户可移除此参数 |
 | IntelBluetoothFirmware 2.5.0、BlueToolFixup 2.7.3 | 为 Intel 蓝牙控制器加载固件，并适配 macOS 蓝牙服务 |
-| BTLEAdvFixup 0.9.12 | 处理低功耗蓝牙广播和已配对设备识别。启用 `-btleadv`，并使用实验参数 `-btleadvlocalkeys` 与 `-btleadvirklist` 改善连续互通设备发现 |
+| BTLEAdvFixup 0.9.12 | 处理低功耗蓝牙广播和已配对设备识别。启用 `-btleadv`，暂不使用 `-btleadvlocalkeys` 与 `-btleadvirklist` 这两项实验参数 |
 | RealtekRTL8111 2.4.2 | 驱动 Realtek 有线网卡 |
 
 **避免驱动冲突。** 保持 `BlueToolFixup` 在 `BTLEAdvFixup` 之前加载，并停用 `IntelBTPatcher`。仓库中还保留了 `itlwm.kext` 和 `AirportItlwm.kext`，当前均未启用。使用 ForbiddenItlwm 时无需 HeliPort。
 
-**升级 macOS 前**，按上游说明先移除上述三个 `-btleadv` 相关参数并重启，确认新系统构建号兼容后再恢复。Wi-Fi 能联网和 AirDrop 能双向传输需要分别测试。[无线驱动版本说明](https://github.com/retropineaple/ForbiddenItlwm/releases/tag/v0.7.0-beta.3) · [蓝牙补丁说明](https://github.com/retropineaple/ForbiddenItlwm/tree/v0.7.0-beta.3/BTLEAdvFixup)
+**升级 macOS 前**，按上游说明先移除 `-btleadv` 并重启，确认新系统构建号兼容后再恢复。当前配置未启用 `-btleadvlocalkeys` 和 `-btleadvirklist`；2026-12-30 晚间出现长时间睡眠后无法唤醒，为缩小排查范围已撤掉这两项实验参数，后续需要分别验证睡眠与连续互通。Wi-Fi 能联网和 AirDrop 能双向传输需要分别测试。[无线驱动版本说明](https://github.com/retropineaple/ForbiddenItlwm/releases/tag/v0.7.0-beta.3) · [蓝牙补丁说明](https://github.com/retropineaple/ForbiddenItlwm/tree/v0.7.0-beta.3/BTLEAdvFixup)
 
 ### 键盘、触控板、风扇与 USB
 
